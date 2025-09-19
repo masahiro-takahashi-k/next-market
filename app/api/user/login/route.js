@@ -8,7 +8,7 @@ export async function POST(request){
 
     //supabase dbへ接続
     try{
-        //DBからメアド情報を取得
+        //DBからユーザー情報を取得
         const {data, error} = await supabase.from("users")
             .select().eq("email", reqBody.email)
             .single() //配列->オブジェクト形式へ変換

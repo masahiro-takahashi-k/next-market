@@ -3,9 +3,9 @@ import { jwtVerify } from "jose"
 
 export async function middleware(request){
 
-    const token = "eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InVzZXIxQGdtYWlsLmNvbSIsImV4cCI6MTc1ODA3Mjk1OX0.NqSrSVf4ezJuRqo_Hggt3bBe0Wdq3DM5tbHQy6je2ow"
+    // const token = "eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InVzZXIxQGdtYWlsLmNvbSIsImV4cCI6MTc1ODA3Mjk1OX0.NqSrSVf4ezJuRqo_Hggt3bBe0Wdq3DM5tbHQy6je2ow"
 
-    //const token = await request.headers.get("Authirization")?.split(" ")[1]
+    const token = await request.headers.get("Authorization")?.split(" ")[1]
 
     if(!token){
         return NextResponse.json({message: "トークンがありません"})

@@ -1,0 +1,82 @@
+"use client"
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import useAuth from "../../../utils/useAuth"
+
+const UpdateItem = (context) => {
+    const [title, setTitle] = useState("")
+    const [price, setPrice] = useState("")
+    const [image, setImage] = useState("")
+    const [description, setDescription] = useState("")
+    const [email, setEmail] = useState("")
+
+    const router = useRouter()  //処理完了にトップページへ移動するために使用
+
+    const loginUserEmail = useAuth()  //認証：useAuth用
+    // console.log(loginUserEmail)
+
+    useEffect(() => {
+        const getSingleItem = async() => {
+            //インプットエリアに表示するデータを取得
+            const params = await context.params
+            const response = await fetch(`${process.env.NEXT_PUBLIC_URL}/api/item/readsingle/${params.id}`)
+            const jsonData = await response.json()
+            // console.log(jsonData.singleItem)
+            const singleItem = jsonData.singleItem
+            
+            //取得したデータをstateに書き込む
+            setTitle(singleItem.title)
+            setPrice(singleItem.price)
+            setImage(singleItem.image)
+            setDescription(singleItem.description)
+            setEmail(singleItem.email)
+        }
+        getSingleItem()  //関数呼び出して実行
+    }, [context])  //useEffectの動作を1回だけに制限する
+
+    const handleSubmit = async(e) => {
+        e.preventDefault() //送信後のリロード防止
+        const params = await context.params
+        try{
+            const response = await fetch(`${process.env.NEXT_PUBLIC_URL}/api/item/update/${params.id}`,{
+              method: "PUT",
+              headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${localStorage.getItem("token")}`
+              },
+              body: JSON.stringify({
+                title: title,
+                price: price,
+                image: image,
+                description: description,
+                email: loginUserEmail  //ユーザログイン状態をフロント側で判定した際に取得(useAuth)
+              })
+            })
+            const jsonData = await response.json()
+            alert(jsonData.message)
+            router.push("/")   //処理完了後にトップページへ移動
+        }catch{
+            alert("アイテム編集失敗")
+        }
+    }
+
+    if(loginUserEmail === email){
+        return(
+            <div>
+                <h1 className="page-title">アイテム編集</h1>
+                    <form onSubmit={handleSubmit}>
+                        <input value={title} onChange={(e) => setTitle(e.target.value)} type="text" name="title" placeholder="アイテム名" required/>
+                        <input value={price} onChange={(e) => setPrice(e.target.value)} type="text" name="price" placeholder="価格" required/>
+                        <input value={image} onChange={(e) => setImage(e.target.value)} type="text" name="image" placeholder="画像" required/>
+                        <textarea value={description} onChange={(e) => setDescription(e.target.value)} name="description" rows={15} placeholder="商品説明" required></textarea>
+                        <button>編集</button>
+                    </form>
+            </div>
+        )
+    }else{
+        return <h1>権限がありません</h1>
+    }
+}
+
+export default UpdateItem
